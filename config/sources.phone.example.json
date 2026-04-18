@@ -1,0 +1,61 @@
+{
+  "weights": {
+    "bike": 1,
+    "car": 2,
+    "truck": 5
+  },
+  "timing": {
+    "min_green": 16,
+    "max_green": 60,
+    "base_threshold": 5,
+    "score_divisor": 2.5,
+    "decision_buffer_seconds": 2
+  },
+  "detector": {
+    "model": "yolov8n.pt",
+    "confidence": 0.35,
+    "detect_every_n_frames": 5
+  },
+  "roads": [
+    {
+      "road_id": 1,
+      "label": "Road 1",
+      "source": {
+        "url": "http://192.168.1.101:8080/video",
+        "buffer_size": 1,
+        "warmup_frames": 2,
+        "rotate": "90"
+      }
+    },
+    {
+      "road_id": 2,
+      "label": "Road 2",
+      "source": {
+        "url": "http://192.168.1.102:8080/video",
+        "buffer_size": 1,
+        "warmup_frames": 2,
+        "rotate": "90"
+      }
+    },
+    {
+      "road_id": 3,
+      "label": "Road 3",
+      "source": {
+        "url": "http://192.168.1.103:8080/video",
+        "buffer_size": 1,
+        "warmup_frames": 2,
+        "rotate": "90"
+      }
+    },
+    {
+      "road_id": 4,
+      "label": "Road 4",
+      "source": {
+        "url": "http://192.168.1.104:8080/video",
+        "buffer_size": 1,
+        "warmup_frames": 2,
+        "rotate": "90"
+      }
+    }
+  ]
+}

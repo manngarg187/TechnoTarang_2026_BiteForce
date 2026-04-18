@@ -1,0 +1,41 @@
+{
+  "weights": {
+    "bike": 1,
+    "car": 2,
+    "truck": 5
+  },
+  "timing": {
+    "min_green": 16,
+    "max_green": 60,
+    "base_threshold": 5,
+    "score_divisor": 2.5,
+    "decision_buffer_seconds": 2
+  },
+  "detector": {
+    "model": "yolov8n.pt",
+    "confidence": 0.35,
+    "detect_every_n_frames": 5
+  },
+  "roads": [
+    {
+      "road_id": 1,
+      "label": "Road 1",
+      "source": "mock"
+    },
+    {
+      "road_id": 2,
+      "label": "Road 2",
+      "source": "mock"
+    },
+    {
+      "road_id": 3,
+      "label": "Road 3",
+      "source": "mock"
+    },
+    {
+      "road_id": 4,
+      "label": "Road 4",
+      "source": "mock"
+    }
+  ]
+}

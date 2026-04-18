@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ByteForce Visual Demo</title>
+  <style>
+    :root {
+      --bg: #0d1b14;
+      --panel: rgba(12, 25, 19, 0.9);
+      --panel-border: rgba(176, 206, 191, 0.18);
+      --text: #f2f7f4;
+      --muted: #95a79c;
+      --asphalt: #2b3136;
+      --asphalt-dark: #24282d;
+      --line: #f4f1d0;
+      --green: #38d77a;
+      --red: #ff5d5d;
+      --amber: #ffbf47;
+      --bike: #42d7ff;
+      --car: #ffd166;
+      --truck: #ff7b72;
+      --grass-1: #11281d;
+      --grass-2: #1d3d2a;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 209, 102, 0.08), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(56, 215, 122, 0.08), transparent 28%),
+        linear-gradient(180deg, #0e1d16 0%, #09110d 100%);
+    }
+
+    .page {
+      width: min(1500px, calc(100vw - 32px));
+      margin: 16px auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(760px, 1.25fr) minmax(320px, 0.75fr);
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.4;
+    }
+
+    .tag {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.1);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      color: #ffe4a1;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .scene-card {
+      padding: 16px;
+    }
+
+    .scene {
+      position: relative;
+      width: min(100%, 860px);
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.05), transparent 20%),
+        linear-gradient(135deg, var(--grass-1), var(--grass-2));
+      border: 1px solid rgba(212, 240, 224, 0.1);
+    }
+
+    .road {
+      position: absolute;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent),
+        linear-gradient(90deg, var(--asphalt-dark), var(--asphalt), var(--asphalt-dark));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .road.vertical {
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 100%;
+    }
+
+    .road.horizontal {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 240px;
+    }
+
+    .intersection-box {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 250px;
+      height: 250px;
+      transform: translate(-50%, -50%);
+      border-radius: 18px;
+      border: 2px solid rgba(244, 241, 208, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+
+    .lane-divider {
+      position: absolute;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 14px,
+        rgba(244, 241, 208, 0.85) 14px 28px
+      );
+      opacity: 0.6;
+    }
+
+    .lane-divider.vertical {
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 100%;
+    }
+
+    .lane-divider.horizontal {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%) rotate(90deg);
+      width: 4px;
+      height: 100%;
+      transform-origin: center;
+    }
+
+    .lane-mark {
+      position: absolute;
+      background: rgba(244, 241, 208, 0.75);
+      opacity: 0.45;
+    }
+
+    .lane-mark.vertical {
+      width: 3px;
+      height: 100%;
+    }
+
+    .lane-mark.horizontal {
+      width: 100%;
+      height: 3px;
+    }
+
+    .stop-line {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+    }
+
+    .stop-line.north,
+    .stop-line.south {
+      width: 156px;
+      height: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .stop-line.west,
+    .stop-line.east {
+      height: 156px;
+      width: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .stop-line.north { top: calc(50% - 128px); }
+    .stop-line.south { top: calc(50% + 122px); }
+    .stop-line.west { left: calc(50% - 128px); }
+    .stop-line.east { left: calc(50% + 122px); }
+
+    .crosswalk {
+      position: absolute;
+      opacity: 0.35;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.9) 0 12px,
+        transparent 12px 22px
+      );
+    }
+
+    .crosswalk.north,
+    .crosswalk.south {
+      width: 240px;
+      height: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .crosswalk.north { top: calc(50% - 154px); }
+    .crosswalk.south { top: calc(50% + 136px); }
+
+    .crosswalk.west,
+    .crosswalk.east {
+      width: 18px;
+      height: 240px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.9) 0 12px,
+        transparent 12px 22px
+      );
+    }
+
+    .crosswalk.west { left: calc(50% - 154px); }
+    .crosswalk.east { left: calc(50% + 136px); }
+
+    .road-label {
+      position: absolute;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(12, 25, 19, 0.86);
+      border: 1px solid rgba(176, 206, 191, 0.18);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .road-label.north { left: 50%; top: 18px; transform: translateX(-50%); }
+    .road-label.east { right: 18px; top: 50%; transform: translateY(-50%); }
+    .road-label.south { left: 50%; bottom: 18px; transform: translateX(-50%); }
+    .road-label.west { left: 18px; top: 50%; transform: translateY(-50%); }
+
+    .signal {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.25);
+      background: #4a545b;
+    }
+
+    .signal.green {
+      background: var(--green);
+      box-shadow: 0 0 18px rgba(56, 215, 122, 0.55);
+    }
+
+    .signal.red {
+      background: var(--red);
+      box-shadow: 0 0 18px rgba(255, 93, 93, 0.45);
+    }
+
+    .signal.next {
+      outline: 3px solid rgba(255, 191, 71, 0.35);
+    }
+
+    .signal.north { left: calc(50% + 88px); top: calc(50% - 146px); }
+    .signal.east { left: calc(50% + 136px); top: calc(50% + 88px); }
+    .signal.south { left: calc(50% - 110px); top: calc(50% + 136px); }
+    .signal.west { left: calc(50% - 146px); top: calc(50% - 110px); }
+
+    .vehicles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .vehicle {
+      position: absolute;
+      transform-origin: center center;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    .vehicle-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 2px solid rgba(20, 24, 28, 0.5);
+    }
+
+    .vehicle.car {
+      width: 44px;
+      height: 22px;
+    }
+
+    .vehicle.car .vehicle-body {
+      background: var(--car);
+    }
+
+    .vehicle.truck {
+      width: 72px;
+      height: 24px;
+    }
+
+    .vehicle.truck .vehicle-body {
+      border-radius: 12px;
+      background:
+        linear-gradient(90deg, var(--truck) 0 74%, #ffc3bd 74% 100%);
+    }
+
+    .vehicle.bike {
+      width: 30px;
+      height: 14px;
+    }
+
+    .vehicle.bike .vehicle-body {
+      inset: 2px 4px;
+      background: var(--bike);
+      border-radius: 999px;
+    }
+
+    .wheel {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #12171c;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      bottom: -2px;
+    }
+
+    .vehicle.car .wheel.front,
+    .vehicle.truck .wheel.front,
+    .vehicle.bike .wheel.front {
+      right: 6px;
+    }
+
+    .vehicle.car .wheel.rear,
+    .vehicle.truck .wheel.rear,
+    .vehicle.bike .wheel.rear {
+      left: 6px;
+    }
+
+    .legend-strip {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(9, 17, 13, 0.7);
+      border: 1px solid rgba(176, 206, 191, 0.12);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .dashboard {
+      display: grid;
+      gap: 14px;
+    }
+
+    .summary {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .control-btn.primary {
+      background: rgba(56, 215, 122, 0.12);
+      border-color: rgba(56, 215, 122, 0.28);
+      color: #b4f5ca;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 191, 71, 0.1);
+      border: 1px solid rgba(255, 191, 71, 0.24);
+      color: #ffe2a3;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-tile {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .summary-tile .label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-tile .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .road-cards {
+      display: grid;
+      gap: 12px;
+    }
+
+    .decision-box {
+      padding: 18px;
+    }
+
+    .decision-box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .decision-box p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.96rem;
+    }
+
+    .road-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .road-card.active {
+      border-color: rgba(56, 215, 122, 0.4);
+      box-shadow: inset 0 0 0 1px rgba(56, 215, 122, 0.16);
+    }
+
+    .road-card.next {
+      border-color: rgba(255, 191, 71, 0.34);
+    }
+
+    .road-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .road-top h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge.green {
+      background: rgba(56, 215, 122, 0.14);
+      color: #9df0bb;
+      border: 1px solid rgba(56, 215, 122, 0.24);
+    }
+
+    .badge.red {
+      background: rgba(255, 93, 93, 0.14);
+      color: #ffb0b0;
+      border: 1px solid rgba(255, 93, 93, 0.22);
+    }
+
+    .stats-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .counts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .count-box {
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .count-box .type {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .count-box .num {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .rules {
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    .rules strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 1180px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100vw - 18px, 100%);
+        margin: 9px auto;
+        padding: 9px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .counts {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section>
+      <div class="hero panel">
+        <div>
+          <h1>ByteForce Smart Traffic Control</h1>
+          <p>Visual mock demo for a 4-road double-lane intersection. Vehicles appear with live traffic density, one road goes green at a time, and the next signal is chosen automatically from the latest score.</p>
+        </div>
+        <div class="tag">Mock Visual Demo</div>
+      </div>
+
+      <div class="scene-card panel">
+        <div class="scene" id="scene">
+          <div class="road vertical"></div>
+          <div class="road horizontal"></div>
+          <div class="intersection-box"></div>
+
+          <div class="lane-divider vertical"></div>
+          <div class="lane-divider horizontal"></div>
+
+          <div class="lane-mark vertical" style="left: calc(50% - 56px);"></div>
+          <div class="lane-mark vertical" style="left: calc(50% + 52px);"></div>
+          <div class="lane-mark horizontal" style="top: calc(50% - 56px);"></div>
+          <div class="lane-mark horizontal" style="top: calc(50% + 52px);"></div>
+
+          <div class="stop-line north"></div>
+          <div class="stop-line south"></div>
+          <div class="stop-line west"></div>
+          <div class="stop-line east"></div>
+
+          <div class="crosswalk north"></div>
+          <div class="crosswalk south"></div>
+          <div class="crosswalk west"></div>
+          <div class="crosswalk east"></div>
+
+          <div class="road-label north">Road 1</div>
+          <div class="road-label east">Road 2</div>
+          <div class="road-label south">Road 3</div>
+          <div class="road-label west">Road 4</div>
+
+          <div class="signal north" id="signal-1"></div>
+          <div class="signal east" id="signal-2"></div>
+          <div class="signal south" id="signal-3"></div>
+          <div class="signal west" id="signal-4"></div>
+
+          <div class="vehicles-layer" id="vehicles-layer"></div>
+
+          <div class="legend-strip">
+            <div class="legend-item"><span class="legend-swatch" style="background: var(--bike);"></span>Bike</div>
+            <div class="legend-item"><span class="legend-swatch" style="background: var(--car);"></span>Car</div>
+            <div class="legend-item"><span class="legend-swatch" style="background: var(--truck);"></span>Truck</div>
+            <div class="legend-item"><span class="legend-swatch" style="background: var(--green); border-radius: 50%;"></span>Green signal</div>
+            <div class="legend-item"><span class="legend-swatch" style="background: var(--red); border-radius: 50%;"></span>Red signal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="dashboard">
+      <section class="summary panel">
+        <div class="summary-grid">
+          <div class="summary-tile">
+            <div class="label">Current Green</div>
+            <div class="value" id="current-green">Road 1</div>
+          </div>
+          <div class="summary-tile">
+            <div class="label">Countdown</div>
+            <div class="value" id="countdown">16s</div>
+          </div>
+          <div class="summary-tile">
+            <div class="label">Next Decision</div>
+            <div class="value" id="next-road">Road 2</div>
+          </div>
+          <div class="summary-tile">
+            <div class="label">Scenario</div>
+            <div class="value" id="scenario-label">Original Example</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="control-btn primary" id="toggle-play-btn" type="button">Pause Auto Play</button>
+          <button class="control-btn" id="next-scenario-btn" type="button">Next Scenario</button>
+          <div class="status-pill" id="mode-pill">Auto changing every 8s</div>
+        </div>
+      </section>
+
+      <section class="decision-box panel">
+        <h3>Decision Reason</h3>
+        <p id="decision-reason">Road 1 is currently green because the controller rotates road-by-road and uses score to decide how long the signal stays green. Empty roads are skipped.</p>
+      </section>
+
+      <section class="road-cards" id="road-cards"></section>
+
+      <section class="rules panel">
+        <strong>How this MVP works:</strong><br>
+        Bike = 1 point, Car = 2 points, Truck = 5 points.<br>
+        Score 0 means skip the road.<br>
+        Score 1 to 5 gives 16 seconds of green.<br>
+        Score above 5 uses 16 + (score - 5) / 2.5, capped at 60 seconds.<br>
+        The next road is finalized 2 seconds before the current green ends.
+      </section>
+    </aside>
+  </div>
+
+  <script src="./visual_demo.js"></script>
+</body>
+</html>
