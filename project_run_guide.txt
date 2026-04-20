@@ -1,0 +1,15 @@
+Steps to run the main app:
+
+cd /Users/manngarg/Desktop/Programming/ByteForce
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python app.py --mode live --config config/sources.phone.example.json
+
+----    ------      --------
+
+Steps to run the demo:
+Stp 1 - Terminal : cd /Users/manngarg/Desktop/Programming/ByteForce
+python3 -m http.server 8000
+
+Step 2 - Browser : http://localhost:8000/visual_demo.html

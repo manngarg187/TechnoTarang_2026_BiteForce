@@ -21,7 +21,7 @@
       "road_id": 1,
       "label": "Road 1",
       "source": {
-        "url": "http://192.168.1.101:8080/video",
+        "url": "http://10.118.164.162:4747/video",
         "buffer_size": 1,
         "warmup_frames": 2,
         "rotate": "90"
@@ -31,7 +31,7 @@
       "road_id": 2,
       "label": "Road 2",
       "source": {
-        "url": "http://192.168.1.102:8080/video",
+        "url": "http://10.118.164.245:4747/video",
         "buffer_size": 1,
         "warmup_frames": 2,
         "rotate": "90"

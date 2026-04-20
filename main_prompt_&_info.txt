@@ -1,0 +1,53 @@
+AI-Based Smart Traffic Signal Control
+Traditional traffic signal control systems operate on fixed or rule-based timing mechanisms and lack the ability to dynamically adapt to real-time traffic conditions, resulting in congestion and inefficient traffic flow.
+
+DESCRIPTION
+There is a need for an intelligent traffic signal control system that can autonomously optimize signal timings using real-time traffic data and predictive modeling. The invention should address lack of adaptive signal control, poor coordination between intersections, and inability to predict traffic flow patterns.
+
+
+Now, let me give you an example of what we are trying to build:
+
+let's say there is traffic signal on a intersection of 4 double lane roads... Now... let's say
+
+On road 1 has : 2 bikes, 1 car
+On road 2 has : 23 bike, 20 cars, 5 trucks
+On road 3 has : Road 3 is empty - No vehicle available
+On road 4 has : 5 bikes, 3 cars, 1 truck
+
+Now our Ai system create the score of each road on the following basis :  Step 1 : first it will scan the road and calculate the vehicle count in real time… like above :  On road 1 has : 2 bikes, 1 car
+On road 2 has : 23 bike, 20 cars, 5 trucks
+On road 3 has : Road 3 is empty - No vehicle available
+On road 4 has : 5 bikes, 3 cars, 1 truck  Step 2 : It will give the score to every road on the following basis :  1 bike = 1 point, 1 car = 2 points, 1 truck = 4 points  So,  Road 1 score = (2 bikes * 1 point) + (1 car * 2 points) = 2 + 2 = 4 points Road 2 score = (23 bikes * 1 point) + (20 cars * 2 point) + (5 trucks * 5 points) = 23 + 40 + 25 = 88 points Road 3 score = 0 Road 4 score = (5 bikes * 1 point ) + (3 cars * 2 points) + (1 truck * 5 points) = 5 + 6 + 5 = 16 points 
+
+Step 3 : Time calculation for every signal… in the following way :
+
+Condition 1 : Max time for a green light on 1 road = 60 seconds ( then the remaining vehicle will be allowed to go in next round according to new calculations… )
+Condition 2 : If their is 0 vehicle on a road = 0 points = 0 seconds - skip the signal Condition 3 : Minimum timing  = 16 second (if the road score/ density >= 1 point) -> for Road score 1 to 5… 16 second is the base… 
+Condition 4 : If Road score goes greater than 5 then… a calculation should be made by model by following formula for the opening time of that road’s traffic signal light…. [ 16 + (Total amount of Road score - 5)/2.5 ]… and if it goes above 60 then it should be capped to 60 for this turn
+
+Condition 5 : Now for this condition… let me give you an example => let’s say… road 1 score is 4 points then signal will open for 16 seconds… and then switch to next signal… now in this 16 seconds… we don’t care if 1 bike pass or all the vehicle pass… but after this 16 runs out… road 1 green signal chance will come after road 2, road 3, road 4 turns are completed… and also road points for road 1 will be recalculated for its next turn according to its latest updated data 2 second before its 2nd chance comes… 
+
+Some things to keep in mind :
+
+1.) There are 4 camera’s which are tracking each road by itself… and providing the data to a centralised system which is doing all the calculations in real time!… and this centralised system is guiding our traffic light timer system… every single update is going in real time… for example… a new vehicle adds to the lane then its density changes simultaneously… 
+
+2.) Final time for a particular signal is decided 2 second before the previous signal is about to go off… 3.) When one road’s single is green then all other road’s single should be red!… Only the green single’s road vehicles are allowed to move… rest others should be waiting on their 
+
+
+Now, we need to make MVP also for our hackathon… and prepare a live demo… (perfection is not needed, but we need something in our hand)… we have planned to go on ground… where 4 people will open a camera on their own road lane… which will view the vehicles… and then that data will be sent to our model which will take the decisions… we will run this experiment for 5 min… and will do the calculations… Now, model should show the 4 camera views on our laptop screen with the model detecting the vehicle counts in real time… and doing the signal calculations in real time… Bro… please keep things simple…. We are new to data science & machine learning… so you can also suggest some changes to us regarding our idea… 
+Drawbacks:
+
+1.)) car with 1 faulty headlight might be calculated as bike at night
+2.)) car/bike hidden behind a truck might be missed by cameras 3.))  
+
+Steps to run the main app:
+cd /Users/manngarg/Desktop/Programming/ByteForce
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python app.py --mode live --config config/sources.phone.example.json
+
+Steps to run the demo: Terminal :  cd /Users/manngarg/Desktop/Programming/ByteForce
+python3 -m http.server 8000
+
+Browser :  http://localhost:8000/visual_demo.html
